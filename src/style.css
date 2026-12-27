@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #070b16;
+  --panel: #10182b;
+  --panel-2: #162038;
+  --line: #2a3a5c;
+  --text: #e8eefc;
+  --muted: #93a0bd;
+  --accent: #f5c451;
+  --accent-2: #7dd3fc;
+  --good: #4ade80;
+  --bad: #fb7185;
+  --punish: #fbbf24;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(125, 211, 252, 0.12), transparent 50%),
+    radial-gradient(900px 400px at 100% 0%, rgba(245, 196, 81, 0.1), transparent 45%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.safe-bottom {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
