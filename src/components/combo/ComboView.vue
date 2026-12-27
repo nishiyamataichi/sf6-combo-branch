@@ -27,7 +27,12 @@ const comboStore = useComboStore()
       </button>
     </div>
 
-    <ConditionChips />
+    <ConditionChips
+      :chips="comboStore.conditionChips"
+      :selected="comboStore.selectedConditions"
+      @toggle="comboStore.toggleCondition"
+      @clear="comboStore.clearConditions"
+    />
 
     <div v-if="comboStore.visibleGroups.length" class="grid gap-3 lg:grid-cols-2">
       <ComboGroupCard

@@ -83,7 +83,7 @@ export interface ComboTreeNode {
   shared: boolean
 }
 
-export type AppView = 'combos' | 'frames' | 'aliases'
+export type AppView = 'combos' | 'frames' | 'setups' | 'aliases'
 
 export const DEFAULT_CONDITION_CHIPS = [
   'ノーゲージ',
