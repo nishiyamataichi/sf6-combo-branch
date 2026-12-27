@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { Search, X } from 'lucide-vue-next'
+import { characterAccent } from '@/constants/characterColors'
 import { characterDisplayName } from '@/constants/characterNames'
 import { useCharacterStore } from '@/stores/characterStore'
 
@@ -26,6 +27,19 @@ const filteredCharacters = computed(() => {
 
 function close(): void {
   emit('close')
+}
+
+function isSelected(slug: string): boolean {
+  return slug === characterStore.selectedSlug
+}
+
+function cardStyle(slug: string): Record<string, string> {
+  const color = characterAccent(slug)
+  const selected = isSelected(slug)
+  return {
+    borderColor: color,
+    boxShadow: selected ? `0 0 20px ${color}66` : `inset 0 0 0 1px ${color}33`,
+  }
 }
 
 function choose(slug: string): void {
@@ -97,35 +111,35 @@ onUnmounted(() => {
       <div class="flex-1 overflow-y-auto px-4 py-4 md:px-6">
         <div
           v-if="filteredCharacters.length"
-          class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+          class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
         >
           <button
             v-for="character in filteredCharacters"
             :key="character.slug"
             type="button"
-            class="group relative min-h-[108px] overflow-hidden rounded-2xl border bg-[linear-gradient(160deg,#17233d_0%,#0d1528_55%,#1a1408_100%)] p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:scale-[1.03] hover:border-[var(--accent)] hover:shadow-[0_0_24px_rgba(245,196,81,0.28)] focus-visible:-translate-y-0.5 focus-visible:scale-[1.03] focus-visible:border-[var(--accent)] focus-visible:shadow-[0_0_24px_rgba(245,196,81,0.28)] focus-visible:outline-none"
-            :class="
-              character.slug === characterStore.selectedSlug
-                ? 'border-[var(--accent)] shadow-[0_0_28px_rgba(245,196,81,0.35)]'
-                : 'border-[var(--line)]'
-            "
+            class="group relative overflow-hidden rounded-xl border-2 bg-[linear-gradient(160deg,#17233d_0%,#0d1528_55%,#1a1408_100%)] px-2.5 py-2 text-left transition duration-200 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 focus-visible:-translate-y-0.5 focus-visible:scale-[1.02] focus-visible:outline-none"
+            :style="cardStyle(character.slug)"
             @click="choose(character.slug)"
           >
             <span
-              class="absolute inset-x-0 top-0 h-1"
-              :class="character.slug === characterStore.selectedSlug ? 'bg-[var(--accent)]' : 'bg-[var(--accent-2)]/50'"
+              class="absolute inset-x-0 top-0 h-0.5"
+              :style="{ background: characterAccent(character.slug) }"
             />
-            <span class="mt-2 block text-base font-semibold tracking-wide">
-              {{ characterDisplayName(character.slug) }}
-            </span>
-            <span class="mt-1 block text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase">
-              {{ character.slug }}
-            </span>
-            <span
-              v-if="character.slug === characterStore.selectedSlug"
-              class="mt-3 inline-flex rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-[#1a1404]"
-            >
-              SELECTED
+            <span class="flex items-start justify-between gap-2">
+              <span class="min-w-0">
+                <span class="block truncate text-sm font-semibold tracking-wide leading-tight">
+                  {{ characterDisplayName(character.slug) }}
+                </span>
+                <span class="mt-0.5 block truncate text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase leading-none">
+                  {{ character.slug }}
+                </span>
+              </span>
+              <span
+                v-if="isSelected(character.slug)"
+                class="mt-0.5 shrink-0 rounded-full bg-[var(--accent)] px-1.5 py-px text-[9px] font-semibold text-[#1a1404]"
+              >
+                SELECTED
+              </span>
             </span>
           </button>
         </div>

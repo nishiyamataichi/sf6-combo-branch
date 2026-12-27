@@ -1,0 +1,38 @@
+const CHARACTER_ACCENT: Record<string, string> = {
+  'a.k.i': '#c084fc',
+  alex: '#ef4444',
+  arjun: '#38bdf8',
+  blanka: '#84cc16',
+  'c.viper': '#a78bfa',
+  cammy: '#4ade80',
+  'chun-li': '#3b82f6',
+  deejay: '#facc15',
+  dhalsim: '#f97316',
+  'e.honda': '#f43f5e',
+  ed: '#8b5cf6',
+  elena: '#fb923c',
+  gouki: '#b91c1c',
+  guile: '#65a30d',
+  ingrid: '#fbbf24',
+  jamie: '#14b8a6',
+  jp: '#7c3aed',
+  juri: '#ec4899',
+  ken: '#f87171',
+  kimberly: '#f59e0b',
+  lily: '#2dd4bf',
+  luke: '#fb7185',
+  mai: '#e11d48',
+  manon: '#e7d3a1',
+  marisa: '#eab308',
+  rashid: '#60a5fa',
+  ryu: '#e5e7eb',
+  sagat: '#d97706',
+  terry: '#2563eb',
+  vega: '#9f1239',
+  yasmine: '#22d3ee',
+  zangief: '#dc2626',
+}
+
+export function characterAccent(slug: string): string {
+  return CHARACTER_ACCENT[slug] ?? CHARACTER_ACCENT[slug.toLowerCase()] ?? '#7dd3fc'
+}
