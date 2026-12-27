@@ -2,17 +2,23 @@
 import { computed } from 'vue'
 import { Pencil, Trash2 } from 'lucide-vue-next'
 import ComboTree from '@/components/combo/ComboTree.vue'
+import { branchCopy, type BranchKind } from '@/lib/branchBoard'
 import { formatComboNotation } from '@/lib/comboNotation'
 import { useCharacterStore } from '@/stores/characterStore'
+import { useOkiStore } from '@/stores/okiStore'
 import { useSetupStore } from '@/stores/setupStore'
 import type { ComboGroup } from '@/types'
 
 const props = defineProps<{
   group: ComboGroup
+  kind: BranchKind
 }>()
 
 const characterStore = useCharacterStore()
 const setupStore = useSetupStore()
+const okiStore = useOkiStore()
+const branchStore = computed(() => (props.kind === 'oki' ? okiStore : setupStore))
+const copy = computed(() => branchCopy(props.kind))
 const moves = computed(() => characterStore.selectedCharacter?.moves ?? [])
 
 function displaySetupText(text: string): string {
@@ -21,7 +27,7 @@ function displaySetupText(text: string): string {
 
 function onDelete(): void {
   if (confirm(`「${props.group.title}」を削除しますか？`)) {
-    setupStore.deleteGroup(props.group.id)
+    branchStore.value.deleteGroup(props.group.id)
   }
 }
 </script>
@@ -38,15 +44,15 @@ function onDelete(): void {
         <button
           type="button"
           class="rounded-lg border border-[var(--line)] p-2 text-[var(--muted)]"
-          aria-label="セットアップを編集"
-          @click="setupStore.openEdit(group.id)"
+          :aria-label="copy.editAria"
+          @click="branchStore.openEdit(group.id)"
         >
           <Pencil class="h-4 w-4" />
         </button>
         <button
           type="button"
           class="rounded-lg border border-[var(--line)] p-2 text-[var(--bad)]"
-          aria-label="セットアップを削除"
+          :aria-label="copy.deleteAria"
           @click="onDelete"
         >
           <Trash2 class="h-4 w-4" />
@@ -65,8 +71,8 @@ function onDelete(): void {
     </div>
 
     <ComboTree
-      :nodes="setupStore.nodesForGroup(group.id)"
-      :selected-conditions="setupStore.selectedConditions"
+      :nodes="branchStore.nodesForGroup(group.id)"
+      :selected-conditions="branchStore.selectedConditions"
     />
 
     <p v-if="group.notes" class="mt-3 text-xs text-[var(--muted)]">{{ group.notes }}</p>

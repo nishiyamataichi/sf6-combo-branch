@@ -4,8 +4,12 @@ import { Plus, X } from 'lucide-vue-next'
 import { formatComboMove, formatComboNotation, moveMatchesComboQuery } from '@/lib/comboNotation'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useComboStore } from '@/stores/comboStore'
-import { useSetupStore } from '@/stores/setupStore'
+import { branchCopy, useBranchStore, type BranchKind } from '@/lib/branchBoard'
 import { DEFAULT_CONDITION_CHIPS, type ComboNode } from '@/types'
+
+const props = defineProps<{
+  kind: BranchKind
+}>()
 
 interface DraftNode {
   id: string
@@ -20,12 +24,15 @@ interface DraftNode {
 
 const characterStore = useCharacterStore()
 const comboStore = useComboStore()
-const setupStore = useSetupStore()
+const setupStore = useBranchStore(props.kind)
+const copy = branchCopy(props.kind)
 
 const group = setupStore.editingGroup
 const existingNodes = group ? setupStore.nodesForGroup(group.id) : []
 const currentMoves = characterStore.selectedCharacter?.moves ?? []
-const setupChips = [...DEFAULT_CONDITION_CHIPS, '安全飛び']
+const setupChips = props.kind === 'oki'
+  ? [...DEFAULT_CONDITION_CHIPS, '安全飛び', 'リバーサル']
+  : [...DEFAULT_CONDITION_CHIPS, '安全飛び']
 
 function displaySetupText(text: string): string {
   return formatComboNotation(text, currentMoves)
@@ -48,7 +55,7 @@ const nodes = ref<DraftNode[]>(
           parentId: null,
           order: 0,
           notation: '',
-          label: '起き攻め',
+          label: copy.rootLabel,
           conditions: [],
           damage: '',
           notes: '',
@@ -110,7 +117,7 @@ function addNode(parentId: string | null): void {
     parentId,
     order: siblings.length,
     notation: '',
-    label: parentId ? '分岐' : '起き攻め',
+    label: parentId ? '分岐' : copy.rootLabel,
     conditions: [],
     damage: '',
     notes: '',
@@ -195,7 +202,7 @@ function save(): void {
   <div class="fixed inset-0 z-40 flex items-end justify-center bg-black/60 p-0 md:items-center md:p-6">
     <div class="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-t-3xl border border-[var(--line)] bg-[#0d1528] md:rounded-3xl">
       <div class="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
-        <h2 class="text-base font-semibold">{{ group ? 'セットアップを編集' : 'セットアップを追加' }}</h2>
+        <h2 class="text-base font-semibold">{{ group ? copy.editTitle : copy.createTitle }}</h2>
         <button type="button" class="rounded-lg p-2 text-[var(--muted)]" @click="setupStore.closeEditor()">
           <X class="h-5 w-5" />
         </button>
@@ -300,7 +307,7 @@ function save(): void {
                 </option>
               </select>
             </div>
-            <input v-model="node.notation" placeholder="起き攻めの内容。略称可" class="w-full rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-sm" />
+            <input v-model="node.notation" :placeholder="copy.notationPlaceholder" class="w-full rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-sm" />
             <div class="flex flex-wrap gap-2">
               <button
                 v-for="chip in setupChips"

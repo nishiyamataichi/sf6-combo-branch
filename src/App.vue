@@ -17,7 +17,8 @@ const characterStore = useCharacterStore()
     <main class="safe-bottom mx-auto max-w-6xl px-4 py-4 md:pb-10">
       <ComboView v-if="characterStore.view === 'combos'" />
       <FrameTableView v-else-if="characterStore.view === 'frames'" />
-      <SetupView v-else-if="characterStore.view === 'setups'" />
+      <SetupView v-else-if="characterStore.view === 'setups'" kind="setup" />
+      <SetupView v-else-if="characterStore.view === 'oki'" kind="oki" />
       <AliasView v-else />
     </main>
   </div>

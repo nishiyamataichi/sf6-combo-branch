@@ -24,7 +24,7 @@ export const useCharacterStore = defineStore('character', () => {
       ? persisted.selectedSlug
       : (characters.value[0]?.slug ?? ''),
   )
-  const views: AppView[] = ['combos', 'frames', 'setups', 'aliases']
+  const views: AppView[] = ['combos', 'frames', 'setups', 'oki', 'aliases']
   const view = ref<AppView>(views.includes(persisted.view) ? persisted.view : 'combos')
   const categoryFilter = ref<string>('all')
   const searchQuery = ref('')
