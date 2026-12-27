@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Pencil, Trash2 } from 'lucide-vue-next'
 import { useComboStore } from '@/stores/comboStore'
 import type { ComboGroup } from '@/types'
@@ -9,6 +10,17 @@ const props = defineProps<{
 }>()
 
 const comboStore = useComboStore()
+
+const visibleSetups = computed(() => {
+  const setups = comboStore.setupsForGroup(props.group.id)
+  const selected = comboStore.selectedConditions
+  if (selected.length === 0) {
+    return setups
+  }
+  return setups.filter(
+    (setup) => setup.conditions.length === 0 || selected.some((condition) => setup.conditions.includes(condition)),
+  )
+})
 
 function onDelete(): void {
   if (confirm(`「${props.group.title}」を削除しますか？`)) {
@@ -29,6 +41,7 @@ function onDelete(): void {
         <button
           type="button"
           class="rounded-lg border border-[var(--line)] p-2 text-[var(--muted)]"
+          aria-label="コンボを編集"
           @click="comboStore.openEdit(group.id)"
         >
           <Pencil class="h-4 w-4" />
@@ -36,6 +49,7 @@ function onDelete(): void {
         <button
           type="button"
           class="rounded-lg border border-[var(--line)] p-2 text-[var(--bad)]"
+          aria-label="コンボを削除"
           @click="onDelete"
         >
           <Trash2 class="h-4 w-4" />
@@ -58,10 +72,10 @@ function onDelete(): void {
       :selected-conditions="comboStore.selectedConditions"
     />
 
-    <div v-if="comboStore.setupsForGroup(group.id).length" class="mt-3 space-y-2 border-t border-[var(--line)] pt-3">
+    <div v-if="visibleSetups.length" class="mt-3 space-y-2 border-t border-[var(--line)] pt-3">
       <p class="text-xs tracking-wide text-[var(--muted)]">セットプレイ</p>
       <div
-        v-for="setup in comboStore.setupsForGroup(group.id)"
+        v-for="setup in visibleSetups"
         :key="setup.id"
         class="rounded-xl bg-[var(--panel-2)] px-3 py-2"
       >

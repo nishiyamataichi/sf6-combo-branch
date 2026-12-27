@@ -1,0 +1,22 @@
+<script setup lang="ts">
+import AliasView from '@/components/AliasView.vue'
+import ComboView from '@/components/combo/ComboView.vue'
+import FrameTableView from '@/components/frames/FrameTableView.vue'
+import AppHeader from '@/components/layout/AppHeader.vue'
+import BottomNav from '@/components/layout/BottomNav.vue'
+import { useCharacterStore } from '@/stores/characterStore'
+
+const characterStore = useCharacterStore()
+</script>
+
+<template>
+  <div class="min-h-svh">
+    <AppHeader />
+    <BottomNav />
+    <main class="safe-bottom mx-auto max-w-6xl px-4 py-4 md:pb-10">
+      <ComboView v-if="characterStore.view === 'combos'" />
+      <FrameTableView v-else-if="characterStore.view === 'frames'" />
+      <AliasView v-else />
+    </main>
+  </div>
+</template>

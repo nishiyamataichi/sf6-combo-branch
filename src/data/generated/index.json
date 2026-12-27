@@ -1,4 +1,227 @@
 {
-  "generatedAt": "",
-  "characters": []
+  "generatedAt": "2026-12-27T16:47:34.157Z",
+  "characters": [
+    {
+      "slug": "a.k.i",
+      "name": "A.K.I",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/aki/frame",
+      "sourceFile": "a.k.i.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 64
+    },
+    {
+      "slug": "alex",
+      "name": "Alex",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/alex/frame",
+      "sourceFile": "alex.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技"
+      ],
+      "moveCount": 49
+    },
+    {
+      "slug": "arjun",
+      "name": "Arjun",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/arjun/frame",
+      "sourceFile": "arjun.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 76
+    },
+    {
+      "slug": "c.viper",
+      "name": "C.VIPER",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/cviper/frame",
+      "sourceFile": "c.viper.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 69
+    },
+    {
+      "slug": "cammy",
+      "name": "Cammy",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/cammy/frame",
+      "sourceFile": "cammy.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 75
+    },
+    {
+      "slug": "ed",
+      "name": "Ed",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/ed/frame",
+      "sourceFile": "ed.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 73
+    },
+    {
+      "slug": "elena",
+      "name": "Elena",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/elena/frame",
+      "sourceFile": "elena.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 79
+    },
+    {
+      "slug": "gouki",
+      "name": "Gouki",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/gouki/frame",
+      "sourceFile": "gouki.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 91
+    },
+    {
+      "slug": "ingrid",
+      "name": "Ingrid",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/ingrid/frame",
+      "sourceFile": "ingrid.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 72
+    },
+    {
+      "slug": "mai",
+      "name": "Mai",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/mai/frame",
+      "sourceFile": "mai.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 90
+    },
+    {
+      "slug": "rashid",
+      "name": "Rashid",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/rashid/frame",
+      "sourceFile": "rashid.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 85
+    },
+    {
+      "slug": "sagat",
+      "name": "Sagat",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/sagat/frame",
+      "sourceFile": "sagat.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 70
+    },
+    {
+      "slug": "terry",
+      "name": "Terry",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/terry/frame",
+      "sourceFile": "terry.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 66
+    },
+    {
+      "slug": "vega",
+      "name": "Vega",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/vega/frame",
+      "sourceFile": "vega.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 72
+    },
+    {
+      "slug": "yasmine",
+      "name": "Yasmine",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/yasmine/frame",
+      "sourceFile": "yasmine.md",
+      "categories": [
+        "通常技",
+        "特殊技",
+        "必殺技",
+        "スーパーアーツ",
+        "通常投げ",
+        "共通システム"
+      ],
+      "moveCount": 82
+    }
+  ]
 }

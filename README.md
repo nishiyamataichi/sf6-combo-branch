@@ -1,0 +1,27 @@
+# SF6 Combo Lab
+
+ストリートファイター6 のコンボ分岐（縦ブランチ）と公式フレーム表を扱うローカルアプリです。
+
+## セットアップ
+
+```bash
+npm install
+npm run parse:frames
+npm run dev
+```
+
+`npm run dev` / `npm run build` の前に `frameData/*.md` を JSON へ変換します。
+
+## フレームデータの追加
+
+1. 公式フレーム表を整理した Markdown を `frameData/{slug}.md` として置く
+2. `npm run parse:frames` を実行する
+
+キャラ一覧とフレーム数値は `frameData/*.md` だけを正とします。空欄と `-` は未記載 (`null`) です。
+
+## 主な機能
+
+- 条件チップによるコンボ分岐の絞り込み
+- Git ブランチ風の縦インデント表示
+- キャラ切替、カテゴリ絞り込み、有利フレームによる確定反撃ハイライト
+- コンボ / 分岐 / 略称の編集と `localStorage` 保存
