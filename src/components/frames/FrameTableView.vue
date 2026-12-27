@@ -35,7 +35,7 @@ function rowClass(move: Move): string {
   <section v-if="character" class="space-y-4">
     <div>
       <p class="text-xs text-[var(--muted)]">公式フレーム表</p>
-      <h2 class="text-xl font-semibold">{{ character.name }}</h2>
+      <h2 class="text-xl font-semibold">{{ characterStore.selectedCharacterName }}</h2>
       <p class="text-xs text-[var(--muted)]">{{ character.moves.length }} 技 / {{ character.sourceFile }}</p>
     </div>
 

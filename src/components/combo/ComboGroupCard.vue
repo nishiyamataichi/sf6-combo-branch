@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Pencil, Trash2 } from 'lucide-vue-next'
+import { formatComboNotation } from '@/lib/comboNotation'
+import { useCharacterStore } from '@/stores/characterStore'
 import { useComboStore } from '@/stores/comboStore'
 import type { ComboGroup } from '@/types'
 import ComboTree from './ComboTree.vue'
@@ -9,7 +11,13 @@ const props = defineProps<{
   group: ComboGroup
 }>()
 
+const characterStore = useCharacterStore()
 const comboStore = useComboStore()
+const moves = computed(() => characterStore.selectedCharacter?.moves ?? [])
+
+function displayComboText(text: string): string {
+  return formatComboNotation(text, moves.value)
+}
 
 const visibleSetups = computed(() => {
   const setups = comboStore.setupsForGroup(props.group.id)
@@ -33,8 +41,8 @@ function onDelete(): void {
   <article class="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4 shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
     <div class="mb-3 flex items-start justify-between gap-3">
       <div class="min-w-0">
-        <h2 class="text-base font-semibold">{{ group.title }}</h2>
-        <p class="text-sm text-[var(--muted)]">始動: {{ group.starter }}</p>
+        <h2 class="text-base font-semibold">{{ displayComboText(group.title) }}</h2>
+        <p class="text-sm text-[var(--muted)]">始動: {{ displayComboText(group.starter) }}</p>
         <p v-if="group.situation" class="text-xs text-[var(--accent-2)]">{{ group.situation }}</p>
       </div>
       <div class="flex shrink-0 gap-1">
@@ -80,7 +88,7 @@ function onDelete(): void {
         class="rounded-xl bg-[var(--panel-2)] px-3 py-2"
       >
         <p class="text-sm font-medium">{{ setup.title }}</p>
-        <p class="font-mono text-xs text-[var(--accent)]">{{ setup.notation }}</p>
+        <p class="font-mono text-xs text-[var(--accent)]">{{ displayComboText(setup.notation) }}</p>
         <p v-if="setup.notes" class="text-xs text-[var(--muted)]">{{ setup.notes }}</p>
       </div>
     </div>

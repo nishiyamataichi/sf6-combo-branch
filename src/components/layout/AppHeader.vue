@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { ExternalLink, Swords } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { ChevronDown, ExternalLink, Swords } from 'lucide-vue-next'
+import CharacterSelectModal from '@/components/layout/CharacterSelectModal.vue'
 import { useCharacterStore } from '@/stores/characterStore'
 
 const characterStore = useCharacterStore()
 const character = computed(() => characterStore.selectedCharacter)
+const selectOpen = ref(false)
 </script>
 
 <template>
@@ -19,34 +21,29 @@ const character = computed(() => characterStore.selectedCharacter)
           <h1 class="truncate text-base font-semibold">コンボ分岐 & フレーム表</h1>
         </div>
       </div>
-      <a
-        v-if="character"
-        :href="character.officialFrameUrl"
-        target="_blank"
-        rel="noreferrer"
-        class="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--line)] px-3 py-1.5 text-xs text-[var(--accent-2)]"
-      >
-        公式表
-        <ExternalLink class="h-3.5 w-3.5" />
-      </a>
-    </div>
-    <div class="mx-auto max-w-6xl overflow-x-auto px-4 pb-3">
-      <div class="flex w-max gap-2">
+      <div class="flex shrink-0 items-center gap-2">
         <button
-          v-for="item in characterStore.characters"
-          :key="item.slug"
           type="button"
-          class="rounded-full border px-3 py-1.5 text-sm whitespace-nowrap transition"
-          :class="
-            item.slug === characterStore.selectedSlug
-              ? 'border-[var(--accent)] bg-[var(--accent)] text-[#1a1404]'
-              : 'border-[var(--line)] bg-[var(--panel)] text-[var(--text)]'
-          "
-          @click="characterStore.selectCharacter(item.slug)"
+          class="inline-flex max-w-[46vw] items-center gap-2 rounded-full border border-[var(--accent)] bg-[rgba(245,196,81,0.12)] px-3 py-1.5 text-left text-sm text-[var(--accent)] md:max-w-none"
+          @click="selectOpen = true"
         >
-          {{ item.name }}
+          <span class="truncate font-semibold">{{ characterStore.selectedCharacterName }}</span>
+          <span class="hidden text-xs text-[var(--muted)] sm:inline">キャラ変更</span>
+          <ChevronDown class="h-4 w-4 shrink-0" />
         </button>
+        <a
+          v-if="character"
+          :href="character.officialFrameUrl"
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--line)] px-3 py-1.5 text-xs text-[var(--accent-2)]"
+        >
+          公式表
+          <ExternalLink class="h-3.5 w-3.5" />
+        </a>
       </div>
     </div>
   </header>
+
+  <CharacterSelectModal v-if="selectOpen" @close="selectOpen = false" />
 </template>

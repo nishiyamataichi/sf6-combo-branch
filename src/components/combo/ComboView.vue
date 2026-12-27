@@ -15,7 +15,7 @@ const comboStore = useComboStore()
     <div class="flex items-end justify-between gap-3">
       <div>
         <p class="text-xs text-[var(--muted)]">選択中</p>
-        <h2 class="text-xl font-semibold">{{ characterStore.selectedCharacter?.name }} の分岐</h2>
+        <h2 class="text-xl font-semibold">{{ characterStore.selectedCharacterName }} の分岐</h2>
       </div>
       <button
         type="button"

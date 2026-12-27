@@ -1,5 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
+import { characterDisplayName } from '@/constants/characterNames'
 import { loadCharacters } from '@/data/loadCharacters'
 import { readStorage, writeStorage } from '@/lib/storage'
 import type { AppView, Character, Move } from '@/types'
@@ -33,6 +34,10 @@ export const useCharacterStore = defineStore('character', () => {
     characters.value.find((character) => character.slug === selectedSlug.value) ?? null,
   )
 
+  const selectedCharacterName = computed(() =>
+    selectedCharacter.value ? characterDisplayName(selectedCharacter.value.slug) : '',
+  )
+
   const categories = computed(() => selectedCharacter.value?.categories ?? [])
 
   const filteredMoves = computed(() => {
@@ -49,7 +54,15 @@ export const useCharacterStore = defineStore('character', () => {
       if (!query) {
         return true
       }
-      const haystack = [move.name, move.input, move.notes, move.category, move.cancel]
+      const haystack = [
+        move.name,
+        move.input,
+        move.notes,
+        move.category,
+        move.cancel,
+        character.slug,
+        characterDisplayName(character.slug),
+      ]
         .filter((value): value is string => Boolean(value))
         .join(' ')
         .toLowerCase()
@@ -100,6 +113,7 @@ export const useCharacterStore = defineStore('character', () => {
     characters,
     selectedSlug,
     selectedCharacter,
+    selectedCharacterName,
     view,
     categoryFilter,
     searchQuery,

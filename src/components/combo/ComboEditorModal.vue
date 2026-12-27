@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { Plus, X } from 'lucide-vue-next'
+import { formatComboMove, formatComboNotation, moveMatchesComboQuery } from '@/lib/comboNotation'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useComboStore } from '@/stores/comboStore'
 import { DEFAULT_CONDITION_CHIPS, type ComboNode, type Setup } from '@/types'
@@ -31,10 +32,15 @@ const comboStore = useComboStore()
 const group = comboStore.editingGroup
 const existingNodes = group ? comboStore.nodesForGroup(group.id) : []
 const existingSetups = group ? comboStore.setupsForGroup(group.id) : []
+const currentMoves = characterStore.selectedCharacter?.moves ?? []
+
+function displayComboText(text: string): string {
+  return formatComboNotation(text, currentMoves)
+}
 
 const form = reactive({
-  title: group?.title ?? '',
-  starter: group?.starter ?? '',
+  title: displayComboText(group?.title ?? ''),
+  starter: displayComboText(group?.starter ?? ''),
   situation: group?.situation ?? '',
   notes: group?.notes ?? '',
   tags: [...(group?.tags ?? [])] as string[],
@@ -73,7 +79,7 @@ function toDraftNode(node: ComboNode): DraftNode {
     id: node.id,
     parentId: node.parentId,
     order: node.order,
-    notation: node.notation,
+    notation: displayComboText(node.notation),
     label: node.label ?? '',
     conditions: [...node.conditions],
     damage: node.damage ?? '',
@@ -86,7 +92,7 @@ function toDraftSetup(setup: Setup): DraftSetup {
     id: setup.id,
     nodeId: setup.nodeId,
     title: setup.title,
-    notation: setup.notation,
+    notation: displayComboText(setup.notation),
     conditions: [...setup.conditions],
     notes: setup.notes ?? '',
   }
@@ -98,7 +104,7 @@ const moveSuggestions = computed(() => {
   if (!query) {
     return moves.slice(0, 8)
   }
-  return moves.filter((move) => move.name.toLowerCase().includes(query)).slice(0, 8)
+  return moves.filter((move) => moveMatchesComboQuery(move, query)).slice(0, 8)
 })
 
 function toggleTag(list: string[], tag: string): string[] {
@@ -298,7 +304,7 @@ function save(): void {
           </div>
           <input
             v-model="moveQuery"
-            placeholder="フレーム表の技名で検索"
+            placeholder="技名で検索（屈中K / しゃがみ中K など）"
             class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[#0d1528] px-3 py-2 text-sm"
           />
           <div class="mt-2 flex flex-wrap gap-2">
@@ -307,9 +313,9 @@ function save(): void {
               :key="move.id"
               type="button"
               class="rounded-lg border border-[var(--line)] px-2 py-1 text-left text-xs"
-              @click="insertIntoActive(move.name)"
+              @click="insertIntoActive(formatComboMove(move))"
             >
-              {{ move.name }}
+              {{ formatComboMove(move) }}
             </button>
           </div>
         </div>
@@ -333,7 +339,7 @@ function save(): void {
               <select v-model="node.parentId" class="rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-sm">
                 <option :value="null">親なし（ルート）</option>
                 <option v-for="parent in nodes.filter((item) => item.id !== node.id)" :key="parent.id" :value="parent.id">
-                  親: {{ parent.notation || parent.label || parent.id }}
+                  親: {{ displayComboText(parent.notation) || parent.label || parent.id }}
                 </option>
               </select>
             </div>

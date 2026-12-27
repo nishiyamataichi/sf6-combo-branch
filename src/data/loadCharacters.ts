@@ -1,3 +1,4 @@
+import { characterDisplayName } from '@/constants/characterNames'
 import type { Character } from '@/types'
 
 const characterModules = import.meta.glob('./generated/*.json', {
@@ -26,7 +27,10 @@ export function loadCharacters(): Character[] {
       continue
     }
     if (isCharacter(mod)) {
-      characters.push(mod)
+      characters.push({
+        ...mod,
+        name: characterDisplayName(mod.slug),
+      })
     }
   }
 

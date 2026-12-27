@@ -1,11 +1,19 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { formatComboNotation } from '@/lib/comboNotation'
+import { useCharacterStore } from '@/stores/characterStore'
 import type { ComboTreeNode } from '@/types'
 
-defineProps<{
+const props = defineProps<{
   item: ComboTreeNode
   depth: number
   isLast: boolean
 }>()
+
+const characterStore = useCharacterStore()
+const displayNotation = computed(() =>
+  formatComboNotation(props.item.node.notation, characterStore.selectedCharacter?.moves ?? []),
+)
 </script>
 
 <template>
@@ -20,7 +28,7 @@ defineProps<{
           <span v-if="item.node.label" class="rounded bg-[var(--panel-2)] px-1.5 py-0.5 text-[10px] text-[var(--accent)]">
             {{ item.node.label }}
           </span>
-          <span class="break-all text-[var(--text)]">{{ item.node.notation }}</span>
+          <span class="break-all text-[var(--text)]">{{ displayNotation }}</span>
           <span
             v-for="condition in item.node.conditions"
             :key="condition"

@@ -1,3 +1,4 @@
+import { characterDisplayName } from '../constants/characterNames.ts'
 import type { Character, Move, NullableText } from '../types/index.ts'
 
 const TABLE_HEADERS = [
@@ -49,17 +50,6 @@ export function parseIntegerFrame(value: NullableText): number | null {
     return Number(value)
   }
   return null
-}
-
-export function formatCharacterName(slug: string): string {
-  if (slug.includes('.')) {
-    return slug
-      .split('.')
-      .filter(Boolean)
-      .map((part) => part.toUpperCase())
-      .join('.')
-  }
-  return slug.charAt(0).toUpperCase() + slug.slice(1)
 }
 
 function splitTableRow(line: string): string[] {
@@ -196,7 +186,7 @@ export function parseFrameMarkdown(markdown: string, sourceFile: string): ParseR
 
   const character: Character = {
     slug,
-    name: formatCharacterName(slug),
+    name: characterDisplayName(slug),
     officialFrameUrl,
     sourceFile,
     sourceNote,

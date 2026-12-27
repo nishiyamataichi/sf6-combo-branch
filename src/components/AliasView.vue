@@ -33,7 +33,7 @@ function save(): void {
   <section class="space-y-4">
     <div>
       <p class="text-xs text-[var(--muted)]">略称・エイリアス</p>
-      <h2 class="text-xl font-semibold">{{ characterStore.selectedCharacter?.name }}</h2>
+      <h2 class="text-xl font-semibold">{{ characterStore.selectedCharacterName }}</h2>
       <p class="text-sm text-[var(--muted)]">CR / TC / 強ビーム のように短い呼び方を登録できます。</p>
     </div>
 
