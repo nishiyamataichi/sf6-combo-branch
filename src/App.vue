@@ -4,6 +4,7 @@ import ComboView from '@/components/combo/ComboView.vue'
 import FrameTableView from '@/components/frames/FrameTableView.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import BottomNav from '@/components/layout/BottomNav.vue'
+import MatchupNotesView from '@/components/MatchupNotesView.vue'
 import SetupView from '@/components/setup/SetupView.vue'
 import { useCharacterStore } from '@/stores/characterStore'
 
@@ -19,6 +20,7 @@ const characterStore = useCharacterStore()
       <FrameTableView v-else-if="characterStore.view === 'frames'" />
       <SetupView v-else-if="characterStore.view === 'setups'" kind="setup" />
       <SetupView v-else-if="characterStore.view === 'oki'" kind="oki" />
+      <MatchupNotesView v-else-if="characterStore.view === 'notes'" />
       <AliasView v-else />
     </main>
   </div>

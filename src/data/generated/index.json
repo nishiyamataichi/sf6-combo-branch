@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T17:25:44.339Z",
+  "generatedAt": "2026-12-27T17:38:44.187Z",
   "characters": [
     {
       "slug": "a.k.i",
@@ -432,6 +432,14 @@
         "共通システム"
       ],
       "moveCount": 66
+    },
+    {
+      "slug": "tifa",
+      "name": "tifa",
+      "officialFrameUrl": "https://www.streetfighter.com/6/ja-jp/character/tifa/frame",
+      "sourceFile": "tifa.md",
+      "categories": [],
+      "moveCount": 0
     },
     {
       "slug": "vega",

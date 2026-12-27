@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { Search, X } from 'lucide-vue-next'
 import { characterAccent } from '@/constants/characterColors'
 import { characterDisplayName } from '@/constants/characterNames'
@@ -11,7 +11,6 @@ const emit = defineEmits<{
 
 const characterStore = useCharacterStore()
 const query = ref('')
-const searchInput = ref<HTMLInputElement | null>(null)
 
 const filteredCharacters = computed(() => {
   const needle = query.value.trim().toLowerCase()
@@ -54,11 +53,9 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
-onMounted(async () => {
+onMounted(() => {
   document.body.style.overflow = 'hidden'
   window.addEventListener('keydown', onKeydown)
-  await nextTick()
-  searchInput.value?.focus()
 })
 
 onUnmounted(() => {
@@ -99,7 +96,6 @@ onUnmounted(() => {
         <label class="relative block">
           <Search class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
           <input
-            ref="searchInput"
             v-model="query"
             type="search"
             placeholder="キャラ名 / slug で検索"

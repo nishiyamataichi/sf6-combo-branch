@@ -83,7 +83,30 @@ export interface ComboTreeNode {
   shared: boolean
 }
 
-export type AppView = 'combos' | 'frames' | 'setups' | 'oki' | 'aliases'
+export type AppView = 'combos' | 'frames' | 'setups' | 'oki' | 'notes' | 'aliases'
+
+export const MATCHUP_NOTE_CATEGORIES = [
+  '確定反撃',
+  'ぼったくり対策',
+  '起き攻め',
+  '立ち回り',
+  '飛び道具',
+  'メモ',
+] as const
+
+export type MatchupNoteCategory = (typeof MATCHUP_NOTE_CATEGORIES)[number]
+
+export interface MatchupNote {
+  id: string
+  characterSlug: string
+  category: MatchupNoteCategory
+  title: string
+  body: string
+  createdAt: string
+  updatedAt: string
+}
+
+export type MatchupNotesByCharacter = Record<string, MatchupNote[]>
 
 export const DEFAULT_CONDITION_CHIPS = [
   'ノーゲージ',
