@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { Plus, X } from 'lucide-vue-next'
-import { formatComboMove, formatComboNotation, moveMatchesComboQuery } from '@/lib/comboNotation'
+import { parseComboNotation, serializeComboChips } from '@/lib/comboChips'
+import { formatComboNotation } from '@/lib/comboNotation'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useComboStore } from '@/stores/comboStore'
 import { DEFAULT_CONDITION_CHIPS, type ComboNode, type Setup } from '@/types'
+import ComboBuilder from './ComboBuilder.vue'
 
 interface DraftNode {
   id: string
@@ -38,6 +40,11 @@ function displayComboText(text: string): string {
   return formatComboNotation(text, currentMoves)
 }
 
+function displayComboRoute(text: string): string {
+  const chips = parseComboNotation(text, currentMoves)
+  return chips.length ? serializeComboChips(chips) : displayComboText(text)
+}
+
 const form = reactive({
   title: displayComboText(group?.title ?? ''),
   starter: displayComboText(group?.starter ?? ''),
@@ -65,10 +72,6 @@ const nodes = ref<DraftNode[]>(
 
 const setups = ref<DraftSetup[]>(existingSetups.map((setup) => toDraftSetup(setup)))
 const customTag = ref('')
-const moveQuery = ref('')
-const newAlias = ref('')
-const newAliasTarget = ref('')
-const activeNodeId = ref(nodes.value[0]?.id ?? '')
 
 function tempId(prefix: string): string {
   return `draft_${prefix}_${crypto.randomUUID()}`
@@ -79,7 +82,7 @@ function toDraftNode(node: ComboNode): DraftNode {
     id: node.id,
     parentId: node.parentId,
     order: node.order,
-    notation: displayComboText(node.notation),
+    notation: node.notation,
     label: node.label ?? '',
     conditions: [...node.conditions],
     damage: node.damage ?? '',
@@ -92,20 +95,11 @@ function toDraftSetup(setup: Setup): DraftSetup {
     id: setup.id,
     nodeId: setup.nodeId,
     title: setup.title,
-    notation: displayComboText(setup.notation),
+    notation: setup.notation,
     conditions: [...setup.conditions],
     notes: setup.notes ?? '',
   }
 }
-
-const moveSuggestions = computed(() => {
-  const query = moveQuery.value.trim().toLowerCase()
-  const moves = characterStore.selectedCharacter?.moves ?? []
-  if (!query) {
-    return moves.slice(0, 8)
-  }
-  return moves.filter((move) => moveMatchesComboQuery(move, query)).slice(0, 8)
-})
 
 function toggleTag(list: string[], tag: string): string[] {
   return list.includes(tag) ? list.filter((item) => item !== tag) : [...list, tag]
@@ -135,7 +129,6 @@ function addNode(parentId: string | null): void {
     notes: '',
   }
   nodes.value.push(node)
-  activeNodeId.value = node.id
 }
 
 function removeNode(id: string): void {
@@ -156,12 +149,24 @@ function removeNode(id: string): void {
   )
 }
 
-function insertIntoActive(text: string): void {
-  const node = nodes.value.find((item) => item.id === activeNodeId.value) ?? nodes.value[0]
-  if (!node) {
-    return
+function parentNotation(node: DraftNode): string {
+  const chips: string[] = []
+  let currentId = node.parentId
+  const seen = new Set<string>()
+  const chain: DraftNode[] = []
+  while (currentId && !seen.has(currentId)) {
+    seen.add(currentId)
+    const parent = nodes.value.find((item) => item.id === currentId)
+    if (!parent) {
+      break
+    }
+    chain.push(parent)
+    currentId = parent.parentId
   }
-  node.notation = node.notation ? `${node.notation} > ${text}` : text
+  for (const parent of chain.reverse()) {
+    chips.push(...parseComboNotation(parent.notation, currentMoves))
+  }
+  return serializeComboChips(chips)
 }
 
 function addSetup(): void {
@@ -175,29 +180,21 @@ function addSetup(): void {
   })
 }
 
-function registerAlias(): void {
-  const alias = newAlias.value.trim()
-  const target = newAliasTarget.value.trim()
-  if (!alias || !target) {
-    return
-  }
-  comboStore.saveAlias({ alias, target })
-  newAlias.value = ''
-  newAliasTarget.value = ''
-}
-
 function emptyToNull(value: string): string | null {
   const trimmed = value.trim()
   return trimmed ? trimmed : null
 }
 
+const rootNode = computed(() => nodes.value.find((node) => node.parentId === null) ?? nodes.value[0] ?? null)
+
 function save(): void {
-  if (!form.title.trim() || !form.starter.trim()) {
-    alert('タイトルと始動を入力してください')
+  const starterChip = parseComboNotation(rootNode.value?.notation ?? '', currentMoves)[0] ?? form.starter.trim()
+  if (!form.title.trim() || !starterChip) {
+    alert('タイトルを入力し、始動技を選んでください')
     return
   }
-  if (nodes.value.some((node) => !node.notation.trim())) {
-    alert('すべての分岐に技表記を入力してください')
+  if (nodes.value.some((node) => !parseComboNotation(node.notation, currentMoves).length)) {
+    alert('すべての分岐で技を選んでください')
     return
   }
 
@@ -205,7 +202,7 @@ function save(): void {
     group: {
       id: group?.id,
       title: form.title.trim(),
-      starter: form.starter.trim(),
+      starter: starterChip,
       situation: emptyToNull(form.situation),
       tags: form.tags,
       notes: emptyToNull(form.notes),
@@ -236,7 +233,7 @@ function save(): void {
 
 <template>
   <div class="fixed inset-0 z-40 flex items-end justify-center bg-black/60 p-0 md:items-center md:p-6">
-    <div class="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-t-3xl border border-[var(--line)] bg-[#0d1528] md:rounded-3xl">
+    <div class="flex max-h-[92vh] w-full max-w-4xl flex-col rounded-t-3xl border border-[var(--line)] bg-[#0d1528] md:rounded-3xl">
       <div class="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
         <h2 class="text-base font-semibold">{{ group ? 'コンボを編集' : 'コンボを追加' }}</h2>
         <button type="button" class="rounded-lg p-2 text-[var(--muted)]" @click="comboStore.closeEditor()">
@@ -249,10 +246,10 @@ function save(): void {
           <span class="text-[var(--muted)]">タイトル</span>
           <input v-model="form.title" class="w-full rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2" />
         </label>
-        <label class="block space-y-1 text-sm">
-          <span class="text-[var(--muted)]">始動</span>
-          <input v-model="form.starter" class="w-full rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2" />
-        </label>
+        <p class="text-sm text-[var(--muted)]">
+          始動:
+          {{ parseComboNotation(rootNode?.notation ?? form.starter, currentMoves)[0] || 'ルートの1手目から自動で入ります' }}
+        </p>
         <label class="block space-y-1 text-sm">
           <span class="text-[var(--muted)]">状況</span>
           <input v-model="form.situation" class="w-full rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2" />
@@ -283,43 +280,6 @@ function save(): void {
           </div>
         </div>
 
-        <div class="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-3">
-          <p class="mb-2 text-sm text-[var(--muted)]">略称を選んで挿入 / その場で登録</p>
-          <div class="mb-2 flex flex-wrap gap-2">
-            <button
-              v-for="alias in comboStore.characterAliases"
-              :key="alias.id"
-              type="button"
-              class="rounded-full bg-[var(--panel-2)] px-3 py-1 text-xs"
-              :title="alias.target"
-              @click="insertIntoActive(alias.alias)"
-            >
-              {{ alias.alias }}
-            </button>
-          </div>
-          <div class="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
-            <input v-model="newAlias" placeholder="略称 例: CR / TC / 強ビーム" class="rounded-xl border border-[var(--line)] bg-[#0d1528] px-3 py-2 text-sm" />
-            <input v-model="newAliasTarget" placeholder="正式名称や入力" class="rounded-xl border border-[var(--line)] bg-[#0d1528] px-3 py-2 text-sm" />
-            <button type="button" class="rounded-xl border border-[var(--line)] px-3 py-2 text-sm" @click="registerAlias">略称登録</button>
-          </div>
-          <input
-            v-model="moveQuery"
-            placeholder="技名で検索（屈中K / しゃがみ中K など）"
-            class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[#0d1528] px-3 py-2 text-sm"
-          />
-          <div class="mt-2 flex flex-wrap gap-2">
-            <button
-              v-for="move in moveSuggestions"
-              :key="move.id"
-              type="button"
-              class="rounded-lg border border-[var(--line)] px-2 py-1 text-left text-xs"
-              @click="insertIntoActive(formatComboMove(move))"
-            >
-              {{ formatComboMove(move) }}
-            </button>
-          </div>
-        </div>
-
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <p class="text-sm text-[var(--muted)]">分岐ノード</p>
@@ -330,20 +290,23 @@ function save(): void {
           <div
             v-for="node in nodes"
             :key="node.id"
-            class="space-y-2 rounded-2xl border p-3"
-            :class="activeNodeId === node.id ? 'border-[var(--accent)]' : 'border-[var(--line)]'"
-            @click="activeNodeId = node.id"
+            class="space-y-2 rounded-2xl border border-[var(--line)] p-3"
           >
             <div class="grid gap-2 md:grid-cols-2">
               <input v-model="node.label" placeholder="ラベル" class="rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-sm" />
               <select v-model="node.parentId" class="rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-sm">
                 <option :value="null">親なし（ルート）</option>
                 <option v-for="parent in nodes.filter((item) => item.id !== node.id)" :key="parent.id" :value="parent.id">
-                  親: {{ displayComboText(parent.notation) || parent.label || parent.id }}
+                  親: {{ displayComboRoute(parent.notation) || parent.label || parent.id }}
                 </option>
               </select>
             </div>
-            <input v-model="node.notation" placeholder="技表記。略称可" class="w-full rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-sm" />
+            <ComboBuilder
+              :notation="node.notation"
+              :previous-notation="parentNotation(node)"
+              :moves="currentMoves"
+              @update:notation="node.notation = $event"
+            />
             <div class="flex flex-wrap gap-2">
               <button
                 v-for="chip in DEFAULT_CONDITION_CHIPS"
@@ -351,15 +314,15 @@ function save(): void {
                 type="button"
                 class="rounded-full border px-2 py-0.5 text-[11px]"
                 :class="node.conditions.includes(chip) ? 'border-[var(--accent-2)] text-[var(--accent-2)]' : 'border-[var(--line)]'"
-                @click.stop="node.conditions = toggleTag(node.conditions, chip)"
+                @click="node.conditions = toggleTag(node.conditions, chip)"
               >
                 {{ chip }}
               </button>
             </div>
             <input v-model="node.notes" placeholder="メモ" class="w-full rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-sm" />
             <div class="flex gap-2">
-              <button type="button" class="text-xs text-[var(--accent-2)]" @click.stop="addNode(node.id)">子分岐を追加</button>
-              <button type="button" class="text-xs text-[var(--bad)]" @click.stop="removeNode(node.id)">削除</button>
+              <button type="button" class="text-xs text-[var(--accent-2)]" @click="addNode(node.id)">子分岐を追加</button>
+              <button type="button" class="text-xs text-[var(--bad)]" @click="removeNode(node.id)">削除</button>
             </div>
           </div>
         </div>

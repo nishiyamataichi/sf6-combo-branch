@@ -83,7 +83,7 @@ export interface ComboTreeNode {
   shared: boolean
 }
 
-export type AppView = 'combos' | 'frames' | 'setups' | 'oki' | 'notes' | 'aliases'
+export type AppView = 'combos' | 'frames' | 'setups' | 'oki' | 'notes' | 'aliases' | 'quiz'
 
 export const MATCHUP_NOTE_CATEGORIES = [
   '確定反撃',
