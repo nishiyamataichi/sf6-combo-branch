@@ -1,6 +1,6 @@
 import { characterDisplayName } from '@/constants/characterNames'
 import { isJumpMove } from '@/lib/comboChips'
-import { formatComboMove } from '@/lib/comboNotation'
+import { numpadMoveLabel } from '@/lib/numpadNotation'
 import type { Character, Move, NullableText } from '@/types'
 
 export const PUNISH_QUIZ_STORAGE_KEY = 'sf6_punish_quiz_v1'
@@ -141,7 +141,7 @@ function uniqueByLabel(moves: Move[]): Move[] {
   const seen = new Set<string>()
   const result: Move[] = []
   for (const move of moves) {
-    const label = formatComboMove(move)
+    const label = numpadMoveLabel(move)
     if (seen.has(label)) {
       continue
     }
@@ -185,7 +185,10 @@ export function groupPunishMoves(moves: Move[], punishWindow: number): Array<{ s
       continue
     }
     const labels = buckets.get(move.startupFrames) ?? []
-    labels.push(formatComboMove(move))
+    const label = numpadMoveLabel(move)
+    if (!labels.includes(label)) {
+      labels.push(label)
+    }
     buckets.set(move.startupFrames, labels)
   }
   return [...buckets.entries()]
@@ -237,7 +240,7 @@ function toChoice(move: Move, punishWindow: number): PunishQuizChoice {
   const startupFrames = move.startupFrames ?? 0
   return {
     moveId: move.id,
-    label: formatComboMove(move),
+    label: numpadMoveLabel(move),
     startupFrames,
     damage: parseMoveDamage(move.damage),
     punishes: startupFrames <= punishWindow,
@@ -359,7 +362,7 @@ export function generatePunishQuestion(options: {
       opponentSlug: opponent.slug,
       opponentName: characterDisplayName(opponent.slug),
       moveId: questionMove.id,
-      moveName: questionMove.name,
+      moveName: numpadMoveLabel(questionMove),
       moveInput: questionMove.input,
       moveCategory: questionMove.category,
       moveNotes: questionMove.notes,

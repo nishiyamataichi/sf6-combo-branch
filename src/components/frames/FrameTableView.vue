@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { moveStrength } from '@/lib/moveStrength'
+import { numpadMoveLabel } from '@/lib/numpadNotation'
 import { useCharacterStore } from '@/stores/characterStore'
 import type { Move } from '@/types'
 
@@ -93,7 +95,8 @@ function rowClass(move: Move): string {
       >
         <div class="flex items-start justify-between gap-2">
           <div>
-            <p class="text-sm font-medium">{{ move.name }}</p>
+            <p class="text-sm font-medium" :data-strength="moveStrength(move) ?? undefined">{{ numpadMoveLabel(move) }}</p>
+            <p v-if="move.category !== '通常技' && numpadMoveLabel(move) !== move.name" class="text-[11px] text-[var(--muted)]">{{ move.name }}</p>
             <p class="text-[11px] text-[var(--muted)]">{{ move.category }} / {{ display(move.input) }}</p>
           </div>
           <p class="text-xs" :class="frameClass(move.onBlockFrames)">G {{ display(move.onBlock) }}</p>
@@ -132,7 +135,8 @@ function rowClass(move: Move): string {
             @click="characterStore.selectedMoveId = move.id"
           >
             <td class="px-3 py-2">
-              <p>{{ move.name }}</p>
+              <p :data-strength="moveStrength(move) ?? undefined">{{ numpadMoveLabel(move) }}</p>
+              <p v-if="move.category !== '通常技' && numpadMoveLabel(move) !== move.name" class="text-[10px] text-[var(--muted)]">{{ move.name }}</p>
               <p class="text-[10px] text-[var(--muted)]">{{ move.category }}</p>
             </td>
             <td class="px-3 py-2">{{ display(move.input) }}</td>
@@ -157,7 +161,13 @@ function rowClass(move: Move): string {
         <div class="mb-2 flex items-start justify-between gap-3">
           <div>
             <p class="text-xs text-[var(--muted)]">{{ characterStore.selectedMove.category }}</p>
-            <h3 class="font-semibold">{{ characterStore.selectedMove.name }}</h3>
+            <h3 class="font-semibold">
+              <span :data-strength="moveStrength(characterStore.selectedMove) ?? undefined">{{ numpadMoveLabel(characterStore.selectedMove) }}</span>
+              <span
+                v-if="characterStore.selectedMove.category !== '通常技' && numpadMoveLabel(characterStore.selectedMove) !== characterStore.selectedMove.name"
+                class="text-xs font-normal text-[var(--muted)]"
+              >{{ characterStore.selectedMove.name }}</span>
+            </h3>
           </div>
           <button type="button" class="text-xs text-[var(--muted)]" @click="characterStore.selectedMoveId = null">閉じる</button>
         </div>
@@ -182,3 +192,15 @@ function rowClass(move: Move): string {
     </div>
   </section>
 </template>
+
+<style scoped>
+[data-strength='light'] {
+  color: #60a5fa;
+}
+[data-strength='medium'] {
+  color: #facc15;
+}
+[data-strength='heavy'] {
+  color: #f87171;
+}
+</style>

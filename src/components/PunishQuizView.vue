@@ -8,6 +8,8 @@ import {
   formatSignedFrames,
   judgePunishChoice,
 } from '@/lib/punishQuiz'
+import { numpadMoveLabel, numpadNotationText } from '@/lib/numpadNotation'
+import type { PunishQuizMistake } from '@/lib/punishQuiz'
 import { useCharacterStore } from '@/stores/characterStore'
 import { usePunishQuizStore } from '@/stores/punishQuizStore'
 
@@ -23,6 +25,12 @@ const judgement = computed(() => {
   }
   return judgePunishChoice(question.value, quizStore.selectedChoice)
 })
+
+function mistakeMoveName(mistake: PunishQuizMistake): string {
+  const moves = characterStore.characters.find((character) => character.slug === mistake.opponentSlug)?.moves ?? []
+  const move = moves.find((item) => item.id === mistake.moveId) ?? moves.find((item) => item.name === mistake.moveName)
+  return move ? numpadMoveLabel(move) : numpadNotationText(mistake.moveName, moves)
+}
 
 function choiceClass(moveId: string): string {
   const current = question.value
@@ -203,7 +211,7 @@ function choiceClass(moveId: string): string {
           class="flex items-start justify-between gap-3 text-sm"
         >
           <span>
-            {{ characterDisplayName(mistake.opponentSlug) }} / {{ mistake.moveName }}
+            {{ characterDisplayName(mistake.opponentSlug) }} / {{ mistakeMoveName(mistake) }}
             <span class="block text-[11px] text-[var(--muted)]">自キャラ {{ characterDisplayName(mistake.selfSlug) }}</span>
           </span>
           <span class="shrink-0 text-[var(--bad)]">{{ mistake.count }}回</span>

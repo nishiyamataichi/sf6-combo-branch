@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { Plus, X } from 'lucide-vue-next'
-import { formatComboMove, formatComboNotation, moveMatchesComboQuery } from '@/lib/comboNotation'
+import { moveMatchesNumpadQuery, numpadMoveLabel, numpadNotationText } from '@/lib/numpadNotation'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useComboStore } from '@/stores/comboStore'
 import { branchCopy, useBranchStore, type BranchKind } from '@/lib/branchBoard'
@@ -35,7 +35,7 @@ const setupChips = props.kind === 'oki'
   : [...DEFAULT_CONDITION_CHIPS, '安全飛び']
 
 function displaySetupText(text: string): string {
-  return formatComboNotation(text, currentMoves)
+  return numpadNotationText(text, currentMoves)
 }
 
 const form = reactive({
@@ -92,7 +92,7 @@ const moveSuggestions = computed(() => {
   if (!query) {
     return moves.slice(0, 8)
   }
-  return moves.filter((move) => moveMatchesComboQuery(move, query)).slice(0, 8)
+  return moves.filter((move) => moveMatchesNumpadQuery(move, query)).slice(0, 8)
 })
 
 function toggleTag(list: string[], tag: string): string[] {
@@ -268,7 +268,7 @@ function save(): void {
           </div>
           <input
             v-model="moveQuery"
-            placeholder="技名で検索（屈中K / しゃがみ中K など）"
+            placeholder="技名で検索（2中K / 屈中K など）"
             class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[#0d1528] px-3 py-2 text-sm"
           />
           <div class="mt-2 flex flex-wrap gap-2">
@@ -277,9 +277,9 @@ function save(): void {
               :key="move.id"
               type="button"
               class="rounded-lg border border-[var(--line)] px-2 py-1 text-left text-xs"
-              @click="insertIntoActive(formatComboMove(move))"
+              @click="insertIntoActive(numpadMoveLabel(move))"
             >
-              {{ formatComboMove(move) }}
+              {{ numpadMoveLabel(move) }}
             </button>
           </div>
         </div>

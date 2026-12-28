@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { Pencil, Trash2 } from 'lucide-vue-next'
 import ComboTree from '@/components/combo/ComboTree.vue'
 import { branchCopy, type BranchKind } from '@/lib/branchBoard'
-import { formatComboNotation } from '@/lib/comboNotation'
+import { numpadNotationText } from '@/lib/numpadNotation'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useOkiStore } from '@/stores/okiStore'
 import { useSetupStore } from '@/stores/setupStore'
@@ -22,7 +22,7 @@ const copy = computed(() => branchCopy(props.kind))
 const moves = computed(() => characterStore.selectedCharacter?.moves ?? [])
 
 function displaySetupText(text: string): string {
-  return formatComboNotation(text, moves.value)
+  return numpadNotationText(text, moves.value)
 }
 
 function onDelete(): void {

@@ -10,6 +10,7 @@ import {
   isLightNormal,
   parseComboNotation,
 } from '@/lib/comboChips'
+import { numpadChipLabel } from '@/lib/numpadNotation'
 import type { Move } from '@/types'
 
 export type HitState = 'normal' | 'counter' | 'punish'
@@ -279,7 +280,12 @@ export function buildCandidateGroups(options: {
 
   const needle = options.query?.trim().toLowerCase() ?? ''
   const filtered = needle
-    ? source.filter((item) => item.chip.toLowerCase().includes(needle) || item.category.toLowerCase().includes(needle))
+    ? source.filter(
+        (item) =>
+          item.chip.toLowerCase().includes(needle) ||
+          numpadChipLabel(item.chip, options.moves).toLowerCase().includes(needle.normalize('NFKC')) ||
+          item.category.toLowerCase().includes(needle),
+      )
     : source
 
   return groupCandidates(filtered)

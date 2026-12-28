@@ -1,3 +1,4 @@
+import { findMoveByNumpadLabel } from '@/lib/numpadNotation'
 import { MATCHUP_NOTE_CATEGORIES, type MatchupNote, type MatchupNoteCategory, type MatchupNotesByCharacter, type Move } from '@/types'
 
 export const MATCHUP_NOTES_STORAGE_KEY = 'sf6_matchup_notes_v1'
@@ -66,5 +67,5 @@ export function findMoveForNote(moves: Move[], title: string): Move | null {
   if (!needle) {
     return null
   }
-  return moves.find((move) => move.name === needle) ?? null
+  return moves.find((move) => move.name === needle) ?? findMoveByNumpadLabel(needle, moves)
 }

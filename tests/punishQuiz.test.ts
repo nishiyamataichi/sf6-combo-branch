@@ -170,7 +170,7 @@ describe('generatePunishQuestion', () => {
     })
     expect(question).not.toBeNull()
     expect(question?.opponentSlug).toBe('ken')
-    expect(question?.moveName).toBe('しゃがみ中K')
+    expect(question?.moveName).toBe('2中K')
     expect(question?.onBlockFrames).toBe(-6)
     expect(question?.choices).toHaveLength(4)
     expect(question?.correctMoveIds.length).toBeGreaterThan(0)

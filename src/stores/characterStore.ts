@@ -2,6 +2,7 @@ import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { characterDisplayName } from '@/constants/characterNames'
 import { loadCharacters } from '@/data/loadCharacters'
+import { numpadMoveLabel } from '@/lib/numpadNotation'
 import { readStorage, writeStorage } from '@/lib/storage'
 import type { AppView, Character, Move } from '@/types'
 
@@ -57,6 +58,7 @@ export const useCharacterStore = defineStore('character', () => {
       }
       const haystack = [
         move.name,
+        numpadMoveLabel(move),
         move.input,
         move.notes,
         move.category,

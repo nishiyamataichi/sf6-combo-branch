@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Pencil, Trash2 } from 'lucide-vue-next'
-import { formatComboNotation } from '@/lib/comboNotation'
+import { numpadNotationText } from '@/lib/numpadNotation'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useComboStore } from '@/stores/comboStore'
 import type { ComboGroup } from '@/types'
@@ -16,7 +16,7 @@ const comboStore = useComboStore()
 const moves = computed(() => characterStore.selectedCharacter?.moves ?? [])
 
 function displayComboText(text: string): string {
-  return formatComboNotation(text, moves.value)
+  return numpadNotationText(text, moves.value)
 }
 
 const visibleSetups = computed(() => {

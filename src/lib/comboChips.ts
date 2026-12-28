@@ -1,3 +1,4 @@
+import { UNIQUE_MOVE_NOTATION } from '@/data/uniqueMoveNotation'
 import { formatComboMove, formatComboMoveName, formatComboNotation } from '@/lib/comboNotation'
 import type { Move } from '@/types'
 
@@ -105,7 +106,41 @@ export function canonicalizeComboChip(token: string, moves: Move[]): string {
   if (move) {
     return comboChipLabel(move)
   }
+  const numpad = findMoveByNumpadNotation(trimmed, moves)
+  if (numpad) {
+    return comboChipLabel(numpad)
+  }
   return formatComboNotation(trimmed, moves)
+}
+
+function findMoveByNumpadNotation(token: string, moves: Move[]): Move | null {
+  const normalized = token.normalize('NFKC')
+  const normal = normalized.match(/^(\[(?:CC|連打)\])?(8J|J|[25]|)(弱|中|強)(P|K)(\(ホールド\))?$/)
+  if (normal) {
+    const [, prefix = '', stance = '', strength, button, hold] = normal
+    const legacyStance: Record<string, string> = { '': '立', '5': '立', '2': '屈', J: 'J', '8J': '垂直J' }
+    const legacy = `${prefix}${legacyStance[stance]}${strength}${button}${hold ? '（ホールド）' : ''}`
+    const move = moves.find((item) => item.category === '通常技' && comboChipLabel(item) === legacy)
+    if (move) {
+      return move
+    }
+  }
+  return (
+    moves.find((move) => {
+      if (move.category !== '特殊技' && move.category !== '通常投げ') {
+        return false
+      }
+      const label = UNIQUE_MOVE_NOTATION[move.characterSlug]?.[move.name]
+      if (label === undefined) {
+        return false
+      }
+      const normalizedLabel = label.normalize('NFKC')
+      return (
+        normalizedLabel === normalized ||
+        normalizedLabel.replace(/^5(?=[弱中強]?[PK])/, '') === normalized
+      )
+    }) ?? null
+  )
 }
 
 export function parseComboNotation(text: string, moves: Move[] = []): string[] {

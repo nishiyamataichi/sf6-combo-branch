@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { Pencil, Trash2 } from 'lucide-vue-next'
 import { findMoveForNote } from '@/lib/matchupNotes'
+import { moveMatchesNumpadQuery, numpadMoveLabel, numpadNotationText } from '@/lib/numpadNotation'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useMatchupNoteStore } from '@/stores/matchupNoteStore'
 import type { MatchupNote, MatchupNoteCategory } from '@/types'
@@ -20,7 +21,7 @@ const moveSuggestions = computed(() => {
   if (!q) {
     return []
   }
-  return moves.filter((move) => move.name.toLowerCase().includes(q) || (move.input ?? '').toLowerCase().includes(q)).slice(0, 8)
+  return moves.filter((move) => moveMatchesNumpadQuery(move, q) || (move.input ?? '').toLowerCase().includes(q)).slice(0, 8)
 })
 
 const canSave = computed(() => Boolean(title.value.trim() && body.value.trim()))
@@ -121,7 +122,7 @@ function displayFrame(value: string | null | undefined): string {
           class="rounded-lg border border-[var(--line)] px-2 py-1 text-xs"
           @click="title = move.name; moveQuery = ''"
         >
-          {{ move.name }}
+          {{ numpadMoveLabel(move) }}
         </button>
       </div>
       <textarea
@@ -197,7 +198,7 @@ function displayFrame(value: string | null | undefined): string {
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <p class="text-[11px] text-[var(--accent)]">{{ note.category }}</p>
-            <h3 class="truncate text-base font-semibold">{{ note.title }}</h3>
+            <h3 class="truncate text-base font-semibold">{{ numpadNotationText(note.title, characterStore.selectedCharacter?.moves ?? []) }}</h3>
           </div>
           <div class="flex shrink-0 gap-1">
             <button

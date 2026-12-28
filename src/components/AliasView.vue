@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { moveMatchesNumpadQuery, numpadMoveLabel, numpadNotationText } from '@/lib/numpadNotation'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useComboStore } from '@/stores/comboStore'
 
@@ -10,13 +11,25 @@ const alias = ref('')
 const target = ref('')
 const query = ref('')
 
+const categoryPriority: Record<string, number> = {
+  必殺技: 0,
+  特殊技: 1,
+  スーパーアーツ: 2,
+}
+
+function priority(category: string): number {
+  return categoryPriority[category] ?? 3
+}
+
 const suggestions = computed(() => {
   const q = query.value.trim().toLowerCase()
   const moves = characterStore.selectedCharacter?.moves ?? []
+  const sorted = [...moves].sort((a, b) => priority(a.category) - priority(b.category))
   if (!q) {
-    return moves.slice(0, 10)
+    const specials = sorted.filter((move) => move.category === '必殺技')
+    return specials.length ? specials : sorted.slice(0, 10)
   }
-  return moves.filter((move) => move.name.toLowerCase().includes(q)).slice(0, 10)
+  return sorted.filter((move) => moveMatchesNumpadQuery(move, q)).slice(0, 10)
 })
 
 function save(): void {
@@ -41,15 +54,18 @@ function save(): void {
       <input v-model="alias" placeholder="略称" class="w-full rounded-xl border border-[var(--line)] bg-[#0d1528] px-3 py-2" />
       <input v-model="target" placeholder="対応する技名や入力" class="w-full rounded-xl border border-[var(--line)] bg-[#0d1528] px-3 py-2" />
       <input v-model="query" placeholder="フレーム表から探す" class="w-full rounded-xl border border-[var(--line)] bg-[#0d1528] px-3 py-2" />
-      <div class="flex flex-wrap gap-2">
+      <p v-if="!query.trim() && suggestions[0]?.category === '必殺技'" class="text-xs text-[var(--muted)]">
+        必殺技を表示中（他の技は検索できます）
+      </p>
+      <div class="flex max-h-80 flex-wrap gap-2 overflow-y-auto">
         <button
           v-for="move in suggestions"
           :key="move.id"
           type="button"
-          class="rounded-lg border border-[var(--line)] px-2 py-1 text-xs"
+          class="self-start rounded-lg border border-[var(--line)] px-2 py-1 text-xs"
           @click="target = move.name"
         >
-          {{ move.name }}
+          {{ numpadMoveLabel(move) }}
         </button>
       </div>
       <button type="button" class="w-full rounded-xl bg-[var(--accent)] py-2 font-medium text-[#1a1404]" @click="save">
@@ -65,7 +81,7 @@ function save(): void {
       >
         <div>
           <p class="font-semibold text-[var(--accent)]">{{ item.alias }}</p>
-          <p class="text-sm text-[var(--muted)]">{{ item.target }}</p>
+          <p class="text-sm text-[var(--muted)]">{{ numpadNotationText(item.target, characterStore.selectedCharacter?.moves ?? []) }}</p>
         </div>
         <button type="button" class="text-xs text-[var(--bad)]" @click="comboStore.deleteAlias(item.id)">削除</button>
       </article>

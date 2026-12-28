@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, nextTick, reactive, ref } from 'vue'
 import { Plus, X } from 'lucide-vue-next'
 import { parseComboNotation, serializeComboChips } from '@/lib/comboChips'
-import { formatComboNotation } from '@/lib/comboNotation'
+import { numpadChipLabel, numpadNotationText } from '@/lib/numpadNotation'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useComboStore } from '@/stores/comboStore'
 import { DEFAULT_CONDITION_CHIPS, type ComboNode, type Setup } from '@/types'
@@ -37,13 +37,20 @@ const existingSetups = group ? comboStore.setupsForGroup(group.id) : []
 const currentMoves = characterStore.selectedCharacter?.moves ?? []
 
 function displayComboText(text: string): string {
-  return formatComboNotation(text, currentMoves)
+  return numpadNotationText(text, currentMoves)
 }
 
 function displayComboRoute(text: string): string {
   const chips = parseComboNotation(text, currentMoves)
-  return chips.length ? serializeComboChips(chips) : displayComboText(text)
+  return chips.length
+    ? serializeComboChips(chips.map((chip) => numpadChipLabel(chip, currentMoves)))
+    : displayComboText(text)
 }
+
+const starterDisplay = computed(() => {
+  const first = parseComboNotation(rootNode.value?.notation ?? form.starter, currentMoves)[0]
+  return first ? numpadChipLabel(first, currentMoves) : 'ルートの1手目から自動で入ります'
+})
 
 const form = reactive({
   title: displayComboText(group?.title ?? ''),
@@ -72,6 +79,7 @@ const nodes = ref<DraftNode[]>(
 
 const setups = ref<DraftSetup[]>(existingSetups.map((setup) => toDraftSetup(setup)))
 const customTag = ref('')
+const editorScroll = ref<HTMLElement | null>(null)
 
 function tempId(prefix: string): string {
   return `draft_${prefix}_${crypto.randomUUID()}`
@@ -116,7 +124,7 @@ function addCustomTag(): void {
   customTag.value = ''
 }
 
-function addNode(parentId: string | null): void {
+async function addNode(parentId: string | null): Promise<void> {
   const siblings = nodes.value.filter((node) => node.parentId === parentId)
   const node: DraftNode = {
     id: tempId('node'),
@@ -129,6 +137,21 @@ function addNode(parentId: string | null): void {
     notes: '',
   }
   nodes.value.push(node)
+  await nextTick()
+  const container = editorScroll.value
+  if (!container) {
+    return
+  }
+  const added = [...container.querySelectorAll<HTMLElement>('[data-node-id]')].find(
+    (element) => element.dataset.nodeId === node.id,
+  )
+  if (!added) {
+    return
+  }
+  const top =
+    container.scrollTop + added.getBoundingClientRect().top - container.getBoundingClientRect().top - 12
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  container.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' })
 }
 
 function removeNode(id: string): void {
@@ -241,14 +264,14 @@ function save(): void {
         </button>
       </div>
 
-      <div class="space-y-4 overflow-y-auto px-4 py-4">
+      <div ref="editorScroll" class="space-y-4 overflow-y-auto px-4 py-4">
         <label class="block space-y-1 text-sm">
           <span class="text-[var(--muted)]">タイトル</span>
           <input v-model="form.title" class="w-full rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2" />
         </label>
         <p class="text-sm text-[var(--muted)]">
           始動:
-          {{ parseComboNotation(rootNode?.notation ?? form.starter, currentMoves)[0] || 'ルートの1手目から自動で入ります' }}
+          {{ starterDisplay }}
         </p>
         <label class="block space-y-1 text-sm">
           <span class="text-[var(--muted)]">状況</span>
@@ -290,6 +313,7 @@ function save(): void {
           <div
             v-for="node in nodes"
             :key="node.id"
+            :data-node-id="node.id"
             class="space-y-2 rounded-2xl border border-[var(--line)] p-3"
           >
             <div class="grid gap-2 md:grid-cols-2">

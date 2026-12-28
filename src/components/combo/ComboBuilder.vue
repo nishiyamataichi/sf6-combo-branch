@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import { buildCandidateGroups, type CandidateMode, type HitState } from '@/lib/comboCandidates'
 import { parseComboNotation, serializeComboChips } from '@/lib/comboChips'
+import { chipStrengthMap } from '@/lib/moveStrength'
+import { moveForDisplayChip, numpadChipLabel } from '@/lib/numpadNotation'
 import type { Move } from '@/types'
 import ComboRoute from './ComboRoute.vue'
 
@@ -30,6 +32,39 @@ const groups = computed(() =>
     query: mode.value === 'all' ? query.value : '',
   }),
 )
+
+const strengths = computed(() =>
+  chipStrengthMap(
+    groups.value.flatMap((group) => group.items.map((item) => item.chip)),
+    props.moves,
+  ),
+)
+
+const displayLabels = computed(() => {
+  const labels = new Map<string, string>()
+  for (const group of groups.value) {
+    for (const item of group.items) {
+      labels.set(item.chip, numpadChipLabel(item.chip, props.moves))
+    }
+  }
+  return labels
+})
+
+const duplicateLabels = computed(() => {
+  const counts = new Map<string, number>()
+  for (const label of displayLabels.value.values()) {
+    counts.set(label, (counts.get(label) ?? 0) + 1)
+  }
+  return new Set([...counts].filter(([, count]) => count > 1).map(([label]) => label))
+})
+
+function originalName(chip: string): string | undefined {
+  const move = moveForDisplayChip(chip, props.moves)
+  if (!move || move.category === '通常技') {
+    return undefined
+  }
+  return move.name !== numpadChipLabel(chip, props.moves) ? move.name : undefined
+}
 
 function setChips(next: string[]): void {
   emit('update:notation', serializeComboChips(next))
@@ -121,10 +156,16 @@ function clearChips(): void {
             v-for="item in group.items"
             :key="`${group.category}-${item.chip}-${item.reason}`"
             type="button"
-            class="rounded-lg border border-[var(--line)] bg-[var(--panel)] px-2 py-1 text-left"
+            class="candidate-button rounded-lg border border-[var(--line)] bg-[var(--panel)] px-2 py-1 text-left"
+            :data-strength="strengths[item.chip] ?? undefined"
+            :title="originalName(item.chip)"
             @click="addChip(item.chip)"
           >
-            <span class="block text-xs text-[var(--text)]">{{ item.chip }}</span>
+            <span class="candidate-label block text-xs font-medium text-[var(--text)]">{{ displayLabels.get(item.chip) ?? item.chip }}</span>
+            <span
+              v-if="duplicateLabels.has(displayLabels.get(item.chip) ?? item.chip) && originalName(item.chip)"
+              class="block text-[10px] text-[var(--muted)]"
+            >{{ originalName(item.chip) }}</span>
             <span class="block text-[10px] text-[var(--muted)]">
               {{ item.reason }}
               <template v-if="item.startup"> / 発生 {{ item.startup }}</template>
@@ -136,3 +177,29 @@ function clearChips(): void {
     <p v-else class="text-xs text-[var(--muted)]">繋がる候補がありません。全技表示に切り替えてください。</p>
   </div>
 </template>
+
+<style scoped>
+.candidate-button[data-strength='light'] {
+  --strength-color: #60a5fa;
+  --strength-bg: rgba(59, 130, 246, 0.16);
+}
+.candidate-button[data-strength='medium'] {
+  --strength-color: #facc15;
+  --strength-bg: rgba(250, 204, 21, 0.14);
+}
+.candidate-button[data-strength='heavy'] {
+  --strength-color: #f87171;
+  --strength-bg: rgba(239, 68, 68, 0.16);
+}
+.candidate-button[data-strength] {
+  border-color: var(--strength-color);
+  background-color: var(--strength-bg);
+}
+.candidate-button[data-strength] .candidate-label {
+  color: var(--strength-color);
+}
+.candidate-button[data-strength]:hover,
+.candidate-button[data-strength]:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--strength-color);
+}
+</style>
